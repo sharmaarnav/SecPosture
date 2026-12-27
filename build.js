@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { AUTHOR, esc, page, sitemap } = require('./lib/layout.js');
 const areas = require('./data/questions.js');
+const { flow, fig } = require('./lib/diagram.js');
 
 const CHECKED = '2026-12-27';
 const site = {
@@ -33,6 +34,7 @@ write({
   schema: [{ '@type': 'WebApplication', name: site.name, url: site.base, applicationCategory: 'SecurityApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: AUTHOR }],
   body: `<h1>Check your cloud security posture</h1>
 <p class="lede">Answer ${total} questions in about ten minutes. You get a score for each area and a list of what to fix first, with the right service for your cloud.</p>
+${fig('How it works', flow([['Answer', `${total} questions in ${areas.length} areas`], ['Score', 'Critical checks count three times'], ['Fix list', 'Most important first', 'key']]))}
 <noscript><p class="note">The score needs JavaScript. The <a href="cloud-security-checklist.html">checklist</a> has the same questions and advice.</p></noscript>
 <form id="assessment">
 <fieldset class="q clouds"><legend>Which cloud do you use?</legend>
@@ -58,6 +60,7 @@ write({
   schema: [{ '@type': 'TechArticle', headline: 'Cloud security checklist for Azure, AWS and Google Cloud', url: `${site.base}cloud-security-checklist.html`, author: AUTHOR, dateModified: CHECKED }],
   body: `<h1>Cloud security checklist</h1>
 <p class="lede">${total} checks for Azure, AWS and Google Cloud, with what to do and which service helps. To get a score, take the <a href="./">assessment</a>.</p>
+<div class="table-scroll"><table class="stack"><thead><tr><th scope="col">Area</th><th scope="col">Start with</th>${[3, 2, 1].map((w) => `<th scope="col" class="num">${WEIGHT[w]}</th>`).join('')}</tr></thead><tbody>${areas.map((a) => { const top = [...a.questions].sort((x, y) => y.weight - x.weight)[0]; return `<tr><th scope="row"><a href="#${a.id}">${esc(a.name)}</a></th><td><a href="#${top.id.toLowerCase()}">${esc(top.text)}</a></td>${[3, 2, 1].map((w) => `<td class="num" data-l="${WEIGHT[w]}">${a.questions.filter((q) => q.weight === w).length || ''}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>
 <div class="two"><div class="read">
 ${areas.map((a) => `<h2 id="${a.id}">${esc(a.name)}</h2><p>${esc(a.intro)}</p>
 ${a.questions.map((q) => `<section id="${q.id.toLowerCase()}"><h3>${esc(q.text)}</h3>${advice(q)}<p class="meta">${WEIGHT[q.weight]}. NIST CSF 2.0: <a href="${csfUrl(q.csf)}">${q.csf}</a></p></section>`).join('\n')}`).join('\n')}
@@ -72,8 +75,11 @@ write({
   crumbs: [['SecPosture', ''], ['How it scores', 'scoring.html']],
   body: `<h1>How the score works</h1><div class="read">
 <p class="lede">The score is a guide to where to look first. It is not an audit.</p>
+${fig('From answers to a score', flow([['Weight', '3, 2 or 1 per question'], ['Points', 'Yes is full, partly is half'], ['Total', 'Points earned out of points possible'], ['Rating', 'Good, needs work or at risk', 'key']]))}
 <h2>Points</h2><p>Each question has a weight: 3 for critical, 2 for important, 1 for good practice. "Yes" earns all of it, "Partly" earns half and "No or not sure" earns nothing. Questions marked "Does not apply" are left out.</p>
-<h2>Ratings</h2><dl class="facts"><dt>75% and above</dt><dd>Good</dd><dt>40% to 74%</dt><dd>Needs work</dd><dt>Below 40%</dt><dd>At risk</dd></dl>
+<div class="table-scroll"><table><thead><tr><th scope="col">Question type</th><th scope="col" class="num">Yes</th><th scope="col" class="num">Partly</th><th scope="col" class="num">No or not sure</th></tr></thead><tbody>${[3, 2, 1].map((w) => `<tr><th scope="row">${WEIGHT[w]}</th><td class="num">${w}</td><td class="num">${w / 2}</td><td class="num">0</td></tr>`).join('')}</tbody></table></div>
+<p><strong>Example:</strong> an area has two critical questions and one important one, so 8 points are possible. You answer yes, partly and yes. That earns 3 + 1.5 + 2 = 6.5 points, or 81%.</p>
+<h2>Ratings</h2>${fig('Score bands', '<div class="bands"><span class="bx bad" style="flex:40"><b>At risk</b><small>0 to 39%</small></span><span class="bx" style="flex:35"><b>Needs work</b><small>40 to 74%</small></span><span class="bx good" style="flex:26"><b>Good</b><small>75% and up</small></span></div>')}
 <p>These limits are our own choice, not an industry standard.</p>
 <h2>What it cannot tell you</h2><p>The tool trusts your answers and never connects to your cloud. A high score can hide one serious gap, so read the list as well as the number. Use your provider's posture tool to check the real settings.</p>
 <h2>Your data</h2><p>Answers are saved in your browser so that you can come back later. "Clear answers" removes them. Nothing is sent to us. If you ask for an AI summary with your own Anthropic API key, your results go from your browser to Anthropic. The key is not saved.</p>
