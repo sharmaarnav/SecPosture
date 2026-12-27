@@ -1,154 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="SecPosture — Assess your cloud security posture in under 10 minutes. Free, client-side only, no data collected.">
-  <meta http-equiv="Content-Security-Policy" content="frame-ancestors 'self' https://arnav.au https://*.arnav.au">
-  <title>SecPosture — Cloud Security Posture Checker</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232563eb' d='M16 2L4 7v9c0 7 5.4 13.5 12 15 6.6-1.5 12-8 12-15V7L16 2z'/%3E%3Cpath fill='%23fff' d='M13 16.5l-2.5-2.5-1.5 1.5 4 4 8-8-1.5-1.5z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Cloud Security Assessment for Azure, AWS and Google Cloud</title>
+<meta name="description" content="Check your cloud security posture with 34 questions on identity, network, data, logging and AI. Free, no sign-up, and your answers stay in your browser.">
+<link rel="canonical" href="https://secposture.arnav.au/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SecPosture">
+<meta property="og:title" content="Free Cloud Security Assessment for Azure, AWS and Google Cloud">
+<meta property="og:description" content="Check your cloud security posture with 34 questions on identity, network, data, logging and AI. Free, no sign-up, and your answers stay in your browser.">
+<meta property="og:url" content="https://secposture.arnav.au/">
+<meta property="og:image" content="https://secposture.arnav.au/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"SecPosture","url":"https://secposture.arnav.au/","applicationCategory":"SecurityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Arnav Sharma","url":"https://arnav.au/"}}]}</script>
 </head>
 <body>
-
-  <!-- Header -->
-  <header>
-    <div class="header-brand">
-      <svg class="header-logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path fill="#2563eb" d="M16 2L4 7v9c0 7 5.4 13.5 12 15 6.6-1.5 12-8 12-15V7L16 2z"/>
-        <path fill="#fff" d="M13 16.5l-2.5-2.5-1.5 1.5 4 4 8-8-1.5-1.5z"/>
-      </svg>
-      <span class="header-title">SecPosture</span>
-      <span class="header-by">by <a href="https://arnav.au/tools/" target="_blank" rel="noopener">arnav.au</a></span>
-    </div>
-  </header>
-
-  <!-- Main content -->
-  <main>
-
-    <!-- Screen 1: Welcome -->
-    <div id="screen-welcome" class="screen active">
-      <div class="welcome-hero">
-        <h1>SecPosture</h1>
-        <p class="tagline">Assess your cloud security posture in under 10 minutes</p>
-      </div>
-
-      <div class="welcome-form">
-        <div class="form-section">
-          <label>Cloud Platform</label>
-          <div class="option-grid four-col">
-            <button class="option-btn cloud-btn" data-value="azure">Azure</button>
-            <button class="option-btn cloud-btn" data-value="aws">AWS</button>
-            <button class="option-btn cloud-btn" data-value="gcp">GCP</button>
-            <button class="option-btn cloud-btn" data-value="multi">Multi-Cloud</button>
-          </div>
-        </div>
-
-        <div class="form-section">
-          <label>Organisation Profile</label>
-          <div class="option-grid">
-            <button class="option-btn profile-btn" data-value="Startup">Startup</button>
-            <button class="option-btn profile-btn" data-value="SMB">SMB</button>
-            <button class="option-btn profile-btn" data-value="Enterprise">Enterprise</button>
-            <button class="option-btn profile-btn" data-value="Regulated Industry">Regulated Industry</button>
-          </div>
-        </div>
-
-        <button id="btn-start" class="btn-primary" disabled>Start Assessment</button>
-      </div>
-    </div>
-
-    <!-- Screen 2: Questionnaire -->
-    <div id="screen-questionnaire" class="screen">
-      <div class="q-header">
-        <div class="progress-bar-wrap">
-          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
-        </div>
-        <div class="q-meta">
-          <span class="q-domain-label" id="domain-name"></span>
-          <span class="q-step-label" id="domain-step"></span>
-        </div>
-      </div>
-
-      <div class="question-list" id="question-list"></div>
-
-      <div class="q-nav">
-        <button class="btn-secondary" id="btn-back" disabled>Back</button>
-        <button class="btn-next" id="btn-next" disabled>Next</button>
-      </div>
-    </div>
-
-    <!-- Screen 3: Results -->
-    <div id="screen-results" class="screen">
-
-      <div class="results-header">
-        <div class="overall-score-block">
-          <div class="overall-score-label">Overall Score</div>
-          <div class="overall-score-value" id="overall-score-value">—</div>
-          <div id="overall-score-badge" class="overall-score-badge"></div>
-        </div>
-        <div class="results-actions">
-          <button class="btn-ai" id="btn-ai-summary">Generate AI Summary</button>
-          <button class="btn-outline" id="btn-download">Download Report</button>
-        </div>
-      </div>
-
-      <!-- Domain bar chart -->
-      <div class="section-title">Domain Breakdown</div>
-      <div class="domain-bars" id="domain-bars"></div>
-
-      <!-- Quick Wins -->
-      <div class="quick-wins">
-        <div class="section-title">Quick Wins</div>
-        <div id="quick-wins-list"></div>
-      </div>
-
-      <!-- Findings -->
-      <div class="findings-section">
-        <div class="section-title">Findings</div>
-        <div id="findings-list"></div>
-      </div>
-
-      <!-- Covered -->
-      <div class="findings-section">
-        <div class="section-title">Covered</div>
-        <div id="covered-list"></div>
-      </div>
-
-      <!-- AI Panel -->
-      <div class="ai-panel" id="ai-panel"></div>
-
-      <div class="restart-row">
-        <button class="btn-restart" id="btn-restart">Start New Assessment</button>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- Footer -->
-  <footer>
-    <span>© 2026 arnav.au · Free to use · No data is collected or stored</span>
-  </footer>
-
-  <!-- API Key Modal -->
-  <div class="modal-overlay" id="modal-api-key" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal">
-      <h3 id="modal-title">Generate AI Summary</h3>
-      <p>Enter your Anthropic API key to generate an executive summary using Claude. Your key is used client-side only and is never stored or sent anywhere other than the Anthropic API.</p>
-      <input
-        type="password"
-        id="api-key-input"
-        placeholder="sk-ant-..."
-        autocomplete="off"
-        spellcheck="false"
-      >
-      <div class="modal-actions">
-        <button class="btn-cancel" id="btn-modal-cancel">Cancel</button>
-        <button class="btn-submit" id="btn-modal-submit">Generate</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="app.js"></script>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="./">SecPosture <small>by Arnav Sharma</small></a>
+<nav class="site-nav" aria-label="Main"><a href="./" aria-current="page">Assessment</a><a href="cloud-security-checklist.html">Checklist</a><a href="scoring.html">How it scores</a></nav>
+<button class="theme-btn" type="button" hidden>Dark mode</button>
+</div></header>
+<main id="main"><div class="wrap">
+<h1>Check your cloud security posture</h1>
+<p class="lede">Answer 34 questions in about ten minutes. You get a score for each area and a list of what to fix first, with the right service for your cloud.</p>
+<noscript><p class="note">The score needs JavaScript. The <a href="cloud-security-checklist.html">checklist</a> has the same questions and advice.</p></noscript>
+<form id="assessment">
+<fieldset class="q clouds"><legend>Which cloud do you use?</legend>
+<div class="answers"><label><input type="radio" name="cloud" value="azure"> Azure</label><label><input type="radio" name="cloud" value="aws"> AWS</label><label><input type="radio" name="cloud" value="gcp"> Google Cloud</label><label><input type="radio" name="cloud" value="multi" checked> More than one</label></div></fieldset>
+<div class="two"><div>
+<section id="identity"><h2>1. Identity and access</h2><p>Stolen credentials are a common way into cloud accounts, so start here.</p>
+<fieldset class="q" data-id="IAM-001"><legend>Is multi-factor authentication (MFA) enforced for every user, including admins?</legend><div class="answers"><label><input type="radio" name="IAM-001" value="yes"> Yes</label><label><input type="radio" name="IAM-001" value="partial"> Partly</label><label><input type="radio" name="IAM-001" value="no"> No or not sure</label><label><input type="radio" name="IAM-001" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="IAM-002"><legend>Do admins use separate accounts for admin work?</legend><div class="answers"><label><input type="radio" name="IAM-002" value="yes"> Yes</label><label><input type="radio" name="IAM-002" value="partial"> Partly</label><label><input type="radio" name="IAM-002" value="no"> No or not sure</label><label><input type="radio" name="IAM-002" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="IAM-003"><legend>Do service accounts and roles have only the access they need?</legend><div class="answers"><label><input type="radio" name="IAM-003" value="yes"> Yes</label><label><input type="radio" name="IAM-003" value="partial"> Partly</label><label><input type="radio" name="IAM-003" value="no"> No or not sure</label><label><input type="radio" name="IAM-003" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="IAM-004"><legend>Are unused accounts and credentials disabled automatically?</legend><div class="answers"><label><input type="radio" name="IAM-004" value="yes"> Yes</label><label><input type="radio" name="IAM-004" value="partial"> Partly</label><label><input type="radio" name="IAM-004" value="no"> No or not sure</label><label><input type="radio" name="IAM-004" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="IAM-005"><legend>Do people sign in to the cloud through single sign-on (SSO)?</legend><div class="answers"><label><input type="radio" name="IAM-005" value="yes"> Yes</label><label><input type="radio" name="IAM-005" value="partial"> Partly</label><label><input type="radio" name="IAM-005" value="no"> No or not sure</label><label><input type="radio" name="IAM-005" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="IAM-006"><legend>Have you replaced long-lived access keys with short-lived credentials?</legend><div class="answers"><label><input type="radio" name="IAM-006" value="yes"> Yes</label><label><input type="radio" name="IAM-006" value="partial"> Partly</label><label><input type="radio" name="IAM-006" value="no"> No or not sure</label><label><input type="radio" name="IAM-006" value="na"> Does not apply</label></div></fieldset></section>
+<section id="network"><h2>2. Network security</h2><p>Keep private services private and limit how far an attacker can move.</p>
+<fieldset class="q" data-id="NET-001"><legend>Are environments and workloads separated on the network?</legend><div class="answers"><label><input type="radio" name="NET-001" value="yes"> Yes</label><label><input type="radio" name="NET-001" value="partial"> Partly</label><label><input type="radio" name="NET-001" value="no"> No or not sure</label><label><input type="radio" name="NET-001" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="NET-002"><legend>Are SSH, RDP and admin portals closed to the public internet?</legend><div class="answers"><label><input type="radio" name="NET-002" value="yes"> Yes</label><label><input type="radio" name="NET-002" value="partial"> Partly</label><label><input type="radio" name="NET-002" value="no"> No or not sure</label><label><input type="radio" name="NET-002" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="NET-003"><legend>Is there a web application firewall (WAF) in front of public web apps?</legend><div class="answers"><label><input type="radio" name="NET-003" value="yes"> Yes</label><label><input type="radio" name="NET-003" value="partial"> Partly</label><label><input type="radio" name="NET-003" value="no"> No or not sure</label><label><input type="radio" name="NET-003" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="NET-004"><legend>Do public endpoints have DDoS protection?</legend><div class="answers"><label><input type="radio" name="NET-004" value="yes"> Yes</label><label><input type="radio" name="NET-004" value="partial"> Partly</label><label><input type="radio" name="NET-004" value="no"> No or not sure</label><label><input type="radio" name="NET-004" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="NET-005"><legend>Is traffic between your own services encrypted?</legend><div class="answers"><label><input type="radio" name="NET-005" value="yes"> Yes</label><label><input type="radio" name="NET-005" value="partial"> Partly</label><label><input type="radio" name="NET-005" value="no"> No or not sure</label><label><input type="radio" name="NET-005" value="na"> Does not apply</label></div></fieldset></section>
+<section id="data"><h2>3. Data protection</h2><p>Know what data you hold, who can read it and whether you can get it back.</p>
+<fieldset class="q" data-id="DAT-001"><legend>Are storage, databases and disks encrypted at rest?</legend><div class="answers"><label><input type="radio" name="DAT-001" value="yes"> Yes</label><label><input type="radio" name="DAT-001" value="partial"> Partly</label><label><input type="radio" name="DAT-001" value="no"> No or not sure</label><label><input type="radio" name="DAT-001" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="DAT-002"><legend>Is public access to storage buckets and containers blocked?</legend><div class="answers"><label><input type="radio" name="DAT-002" value="yes"> Yes</label><label><input type="radio" name="DAT-002" value="partial"> Partly</label><label><input type="radio" name="DAT-002" value="no"> No or not sure</label><label><input type="radio" name="DAT-002" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="DAT-003"><legend>Are backups automatic, isolated and tested?</legend><div class="answers"><label><input type="radio" name="DAT-003" value="yes"> Yes</label><label><input type="radio" name="DAT-003" value="partial"> Partly</label><label><input type="radio" name="DAT-003" value="no"> No or not sure</label><label><input type="radio" name="DAT-003" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="DAT-004"><legend>Is sensitive data identified and given stricter access?</legend><div class="answers"><label><input type="radio" name="DAT-004" value="yes"> Yes</label><label><input type="radio" name="DAT-004" value="partial"> Partly</label><label><input type="radio" name="DAT-004" value="no"> No or not sure</label><label><input type="radio" name="DAT-004" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="DAT-005"><legend>Are passwords, API keys and other secrets kept in a secrets manager?</legend><div class="answers"><label><input type="radio" name="DAT-005" value="yes"> Yes</label><label><input type="radio" name="DAT-005" value="partial"> Partly</label><label><input type="radio" name="DAT-005" value="no"> No or not sure</label><label><input type="radio" name="DAT-005" value="na"> Does not apply</label></div></fieldset></section>
+<section id="logging"><h2>4. Logging and monitoring</h2><p>You cannot investigate what you did not record.</p>
+<fieldset class="q" data-id="LOG-001"><legend>Is audit logging on in every account and region?</legend><div class="answers"><label><input type="radio" name="LOG-001" value="yes"> Yes</label><label><input type="radio" name="LOG-001" value="partial"> Partly</label><label><input type="radio" name="LOG-001" value="no"> No or not sure</label><label><input type="radio" name="LOG-001" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="LOG-002"><legend>Do you get alerts for high-risk events, such as root sign-in or changes to access policy?</legend><div class="answers"><label><input type="radio" name="LOG-002" value="yes"> Yes</label><label><input type="radio" name="LOG-002" value="partial"> Partly</label><label><input type="radio" name="LOG-002" value="no"> No or not sure</label><label><input type="radio" name="LOG-002" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="LOG-003"><legend>Are logs kept long enough, in storage that cannot be altered?</legend><div class="answers"><label><input type="radio" name="LOG-003" value="yes"> Yes</label><label><input type="radio" name="LOG-003" value="partial"> Partly</label><label><input type="radio" name="LOG-003" value="no"> No or not sure</label><label><input type="radio" name="LOG-003" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="LOG-004"><legend>Are logs from all sources searched and correlated in one place?</legend><div class="answers"><label><input type="radio" name="LOG-004" value="yes"> Yes</label><label><input type="radio" name="LOG-004" value="partial"> Partly</label><label><input type="radio" name="LOG-004" value="no"> No or not sure</label><label><input type="radio" name="LOG-004" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="LOG-005"><legend>Is the cloud provider&#39;s threat detection turned on?</legend><div class="answers"><label><input type="radio" name="LOG-005" value="yes"> Yes</label><label><input type="radio" name="LOG-005" value="partial"> Partly</label><label><input type="radio" name="LOG-005" value="no"> No or not sure</label><label><input type="radio" name="LOG-005" value="na"> Does not apply</label></div></fieldset></section>
+<section id="vulnerabilities"><h2>5. Vulnerability management</h2><p>Find weak points before release and fix the ones that attackers use first.</p>
+<fieldset class="q" data-id="VUL-001"><legend>Are container images and workloads scanned for vulnerabilities?</legend><div class="answers"><label><input type="radio" name="VUL-001" value="yes"> Yes</label><label><input type="radio" name="VUL-001" value="partial"> Partly</label><label><input type="radio" name="VUL-001" value="no"> No or not sure</label><label><input type="radio" name="VUL-001" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="VUL-002"><legend>Are systems patched within an agreed time?</legend><div class="answers"><label><input type="radio" name="VUL-002" value="yes"> Yes</label><label><input type="radio" name="VUL-002" value="partial"> Partly</label><label><input type="radio" name="VUL-002" value="no"> No or not sure</label><label><input type="radio" name="VUL-002" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="VUL-003"><legend>Is infrastructure as code scanned before it is deployed?</legend><div class="answers"><label><input type="radio" name="VUL-003" value="yes"> Yes</label><label><input type="radio" name="VUL-003" value="partial"> Partly</label><label><input type="radio" name="VUL-003" value="no"> No or not sure</label><label><input type="radio" name="VUL-003" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="VUL-004"><legend>Does a posture management (CSPM) tool check for unsafe settings all the time?</legend><div class="answers"><label><input type="radio" name="VUL-004" value="yes"> Yes</label><label><input type="radio" name="VUL-004" value="partial"> Partly</label><label><input type="radio" name="VUL-004" value="no"> No or not sure</label><label><input type="radio" name="VUL-004" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="VUL-005"><legend>Do you run a penetration test at least once a year?</legend><div class="answers"><label><input type="radio" name="VUL-005" value="yes"> Yes</label><label><input type="radio" name="VUL-005" value="partial"> Partly</label><label><input type="radio" name="VUL-005" value="no"> No or not sure</label><label><input type="radio" name="VUL-005" value="na"> Does not apply</label></div></fieldset></section>
+<section id="governance"><h2>6. Governance</h2><p>Decide the rules, who owns what, and what happens on a bad day.</p>
+<fieldset class="q" data-id="GOV-001"><legend>Is there a written cloud security policy that you review each year?</legend><div class="answers"><label><input type="radio" name="GOV-001" value="yes"> Yes</label><label><input type="radio" name="GOV-001" value="partial"> Partly</label><label><input type="radio" name="GOV-001" value="no"> No or not sure</label><label><input type="radio" name="GOV-001" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="GOV-002"><legend>Do cloud resources carry tags for owner, environment and data class?</legend><div class="answers"><label><input type="radio" name="GOV-002" value="yes"> Yes</label><label><input type="radio" name="GOV-002" value="partial"> Partly</label><label><input type="radio" name="GOV-002" value="no"> No or not sure</label><label><input type="radio" name="GOV-002" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="GOV-003"><legend>Do you have an incident response plan for the cloud, and have you practised it?</legend><div class="answers"><label><input type="radio" name="GOV-003" value="yes"> Yes</label><label><input type="radio" name="GOV-003" value="partial"> Partly</label><label><input type="radio" name="GOV-003" value="no"> No or not sure</label><label><input type="radio" name="GOV-003" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="GOV-004"><legend>Are suppliers checked before they get access to your cloud?</legend><div class="answers"><label><input type="radio" name="GOV-004" value="yes"> Yes</label><label><input type="radio" name="GOV-004" value="partial"> Partly</label><label><input type="radio" name="GOV-004" value="no"> No or not sure</label><label><input type="radio" name="GOV-004" value="na"> Does not apply</label></div></fieldset></section>
+<section id="ai"><h2>7. AI use</h2><p>New in this version. If you do not use AI yet, choose &quot;Does not apply&quot;.</p>
+<fieldset class="q" data-id="AI-001"><legend>Do you know which AI tools and models your teams use, and with what data?</legend><div class="answers"><label><input type="radio" name="AI-001" value="yes"> Yes</label><label><input type="radio" name="AI-001" value="partial"> Partly</label><label><input type="radio" name="AI-001" value="no"> No or not sure</label><label><input type="radio" name="AI-001" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="AI-002"><legend>Does each AI agent have its own identity with narrow access?</legend><div class="answers"><label><input type="radio" name="AI-002" value="yes"> Yes</label><label><input type="radio" name="AI-002" value="partial"> Partly</label><label><input type="radio" name="AI-002" value="no"> No or not sure</label><label><input type="radio" name="AI-002" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="AI-003"><legend>Do you test AI apps for prompt injection and data leaks before release?</legend><div class="answers"><label><input type="radio" name="AI-003" value="yes"> Yes</label><label><input type="radio" name="AI-003" value="partial"> Partly</label><label><input type="radio" name="AI-003" value="no"> No or not sure</label><label><input type="radio" name="AI-003" value="na"> Does not apply</label></div></fieldset>
+<fieldset class="q" data-id="AI-004"><legend>Do AI search and chat tools respect each person&#39;s file permissions?</legend><div class="answers"><label><input type="radio" name="AI-004" value="yes"> Yes</label><label><input type="radio" name="AI-004" value="partial"> Partly</label><label><input type="radio" name="AI-004" value="no"> No or not sure</label><label><input type="radio" name="AI-004" value="na"> Does not apply</label></div></fieldset></section>
+<p><button class="btn" type="submit">Show my results</button> <button class="btn quiet" type="button" id="clear">Clear answers</button></p>
+<p id="missing" class="warn-text" role="alert"></p>
+</div><aside class="side progress"><h2>Progress</h2><p id="progress" role="status">0 of 34 answered</p><ul><li><a href="#identity">Identity and access</a> <span class="meta" data-area="identity"></span></li><li><a href="#network">Network security</a> <span class="meta" data-area="network"></span></li><li><a href="#data">Data protection</a> <span class="meta" data-area="data"></span></li><li><a href="#logging">Logging and monitoring</a> <span class="meta" data-area="logging"></span></li><li><a href="#vulnerabilities">Vulnerability management</a> <span class="meta" data-area="vulnerabilities"></span></li><li><a href="#governance">Governance</a> <span class="meta" data-area="governance"></span></li><li><a href="#ai">AI use</a> <span class="meta" data-area="ai"></span></li></ul></aside></div>
+</form>
+<section id="results" tabindex="-1" hidden></section>
+</div></main>
+<footer class="site-foot"><div class="wrap foot-grid">
+<div><p>SecPosture is a free tool by <a href="https://arnav.au/">Arnav Sharma</a>, a cybersecurity architect. Advice last checked on 27 December 2026.</p><p>Your answers stay in your browser.</p></div>
+<div><h2>More tools from arnav.au</h2><ul><li><a href="https://cybercerts.arnav.au/">CyberCerts</a>: cybersecurity certifications</li><li><a href="https://cloudcerts.arnav.au/">CloudCerts</a>: Azure, AWS and Google Cloud exams</li><li><a href="https://aisecrisks.arnav.au/">AI Security Risks</a>: AI risk register mapped to frameworks</li><li><a href="https://aisecurity.arnav.au/">AI Security Layers</a>: securing the AI stack, layer by layer</li><li><a href="https://learnai.arnav.au/">Learn AI</a>: AI explained, with a glossary</li><li><a href="https://secframe.arnav.au/">SecFrame</a>: security framework explorer</li><li><a href="https://secpolicy.arnav.au/">SecPolicy</a>: security policy templates</li></ul></div>
+</div></footer>
+<script src="assets/data.js" defer></script>
+<script src="assets/assessment.js" defer></script>
 </body>
 </html>
